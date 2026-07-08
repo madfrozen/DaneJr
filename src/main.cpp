@@ -1,12 +1,73 @@
 #include <Arduino.h>
 #include <AccelStepper.h>
 
-const int
+enum PinName_Input
+{
+  TOP_PIN,
+  BOTTOM_PIN,
+  STOP_PIN,
+  RUN_PIN,
+  NUM_PINS_I
+};
+const int PINS_I[NUM_PINS_I] = {2, 3, 4, 5};
+enum PinName_Output
+{
+  STEP,
+  DIR,
+  EN,
+  NUM_PINS_O
+};
+const int PINS_O[NUM_PINS_O] = {6, 7, 8};
 
-void setup() {
-  int result = myFunction(2, 3);
+AccelStepper stepper(AccelStepper::DRIVER, PINS_O[STEP], PINS_O[DIR]);
+const int STEPS_PER_REV = 400;
+const int SPEED = 500;                       // steps/second
+const int ACCEL = 1000;                      // steps/second^2
+const int HOME_OFFSET = 1.5 * STEPS_PER_REV; // rotations to back off * steps per rev
+bool run = false;
+
+void setup()
+{
+  run = false;
+  stepper.setMaxSpeed(SPEED);
+  stepper.setAcceleration(ACCEL);
+
+  // loops for pin mode setting
+  for (int i = 0; i < NUM_PINS_I; i++)
+  {
+    pinMode(PINS_I[i], INPUT_PULLUP);
+  }
+  for (int i = 0; i < NUM_PINS_O; i++)
+  {
+    pinMode(PINS_O[i], OUTPUT);
+  }
+
+  // Home logic
+  if (digitalRead(PINS_I[BOTTOM_PIN])) // if switch isn't being touched
+  {
+    //run down till it is
+    stepper.moveTo(-100000);
+    while (stepper.isRunning())
+    {
+      if (!digitalRead(PINS_I[BOTTOM_PIN])) // switched is touched
+      {
+        stepper.stop();
+        break;
+      }
+      stepper.run();
+    }
+    stepper.setCurrentPosition(0);
+    stepper.moveTo(HOME_OFFSET);
+    while (stepper.isRunning())
+    {
+      stepper.run();
+    }
+    stepper.setCurrentPosition(0);
+  }
+  
 }
 
-void loop() {
+void loop()
+{
   // put your main code here, to run repeatedly:
 }
