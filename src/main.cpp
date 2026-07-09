@@ -11,7 +11,7 @@ enum PinName_Input
   RUN_PIN,
   NUM_PINS_I
 };
-const int PINS_I[NUM_PINS_I] = {2, 3, 4, 5};
+const int PINS_I[NUM_PINS_I] = {4, 5, 2, 3};
 enum PinName_Output
 {
   STEP,
