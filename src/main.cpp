@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <AccelStepper.h>
 
+void Home();
+
 enum PinName_Input
 {
   TOP_PIN,
@@ -23,11 +25,13 @@ AccelStepper stepper(AccelStepper::DRIVER, PINS_O[STEP], PINS_O[DIR]);
 const int STEPS_PER_REV = 400;
 const int SPEED = 500;                       // steps/second
 const int ACCEL = 1000;                      // steps/second^2
-const int HOME_OFFSET = 1.5 * STEPS_PER_REV; // rotations to back off * steps per rev
+const int HOME_OFFSET = 1.5 * STEPS_PER_REV; // rotations to back off * steps per rev (max 25000)
 bool run = false;
 
 void setup()
 {
+  Serial.begin(9600);
+
   run = false;
   stepper.setMaxSpeed(SPEED);
   stepper.setAcceleration(ACCEL);
@@ -42,15 +46,28 @@ void setup()
     pinMode(PINS_O[i], OUTPUT);
   }
 
+  Home();
+
+}
+
+void loop()
+{
+  // put your main code here, to run repeatedly:
+}
+
+void Home()
+{
   // Home logic
   if (digitalRead(PINS_I[BOTTOM_PIN])) // if switch isn't being touched
   {
-    //run down till it is
+    // run down till it is
+    Serial.println("Homing....");
     stepper.moveTo(-100000);
     while (stepper.isRunning())
     {
       if (!digitalRead(PINS_I[BOTTOM_PIN])) // switched is touched
       {
+        Serial.println("Bottom limit reached");
         stepper.stop();
         break;
       }
@@ -63,11 +80,6 @@ void setup()
       stepper.run();
     }
     stepper.setCurrentPosition(0);
+    Serial.println("Homing Complete");
   }
-  
-}
-
-void loop()
-{
-  // put your main code here, to run repeatedly:
 }
