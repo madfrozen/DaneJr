@@ -38,7 +38,6 @@ void setup()
 {
   Serial.begin(9600);
 
-  run = false;
   stepper.setMaxSpeed(SPEED);
   stepper.setAcceleration(ACCEL);
 
@@ -57,7 +56,7 @@ void setup()
 
 void loop()
 {
-  // put your main code here, to run repeatedly:
+  // Checking Run button state
   if (!digitalRead(PINS_I[RUN_PIN]))
   {
     run = true;
@@ -67,7 +66,7 @@ void loop()
   bool pos = true;
   while (run)
   {
-    if (pos)
+    if (pos) // logic to bounce between HOME and TOP_POS
     {
       stepper.moveTo(HOME);
       pos = !pos;
@@ -77,9 +76,9 @@ void loop()
       stepper.moveTo(TOP_POS);
       pos = !pos;
     }
-    while (stepper.isRunning())
+    while (stepper.isRunning()) // runs till it hits the assigned pos
     {
-      if (e_stop)
+      if (e_stop) // break from loop, this is set by the interupt
       {
         run = false;
         Home();
@@ -93,10 +92,10 @@ void loop()
 void Home()
 {
   // Home logic
+  Serial.println("Homing....");
   if (digitalRead(PINS_I[BOTTOM_PIN])) // if switch isn't being touched
   {
     // run down till it is
-    Serial.println("Homing....");
     stepper.moveTo(-100000);
     while (stepper.isRunning())
     {
@@ -115,9 +114,8 @@ void Home()
       stepper.run();
     }
     stepper.setCurrentPosition(0);
-    Serial.println("Homing Complete");
   }
-  else
+  else // if switch is being touched
   {
     stepper.setCurrentPosition(0);
     stepper.moveTo(HOME_OFFSET);
@@ -127,4 +125,5 @@ void Home()
     }
     stepper.setCurrentPosition(0);
   }
+  Serial.println("Homing Complete");
 }
