@@ -22,10 +22,13 @@ enum PinName_Output
 const int PINS_O[NUM_PINS_O] = {6, 7, 8};
 
 AccelStepper stepper(AccelStepper::DRIVER, PINS_O[STEP], PINS_O[DIR]);
-const int STEPS_PER_REV = 400;
-const int SPEED = 500;                       // steps/second
-const int ACCEL = 1000;                      // steps/second^2
-const int HOME_OFFSET = 1.5 * STEPS_PER_REV; // rotations to back off * steps per rev (max 25000)
+const int STEPS_PER_REV = 400; // Change this to what is selected on Stepper Driver
+
+const int MM_PER_REV = 2; // mm
+const int SPEED = 3;      // mm/second
+
+const int ACCEL = 6;       // mm/second^2
+const int HOME_OFFSET = 3; // mm (max 25000)
 bool run = false;
 
 void setup()
@@ -33,8 +36,8 @@ void setup()
   Serial.begin(9600);
 
   run = false;
-  stepper.setMaxSpeed(SPEED);
-  stepper.setAcceleration(ACCEL);
+  stepper.setMaxSpeed(SPEED * STEPS_PER_REV / MM_PER_REV);
+  stepper.setAcceleration(ACCEL * STEPS_PER_REV / MM_PER_REV);
 
   // loops for pin mode setting
   for (int i = 0; i < NUM_PINS_I; i++)
@@ -47,7 +50,6 @@ void setup()
   }
 
   Home();
-
 }
 
 void loop()
