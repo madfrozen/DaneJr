@@ -28,7 +28,9 @@ const int MM_PER_REV = 2;                               // mm
 const int SPEED = 3 * STEPS_PER_REV / MM_PER_REV;       // mm/second
 const int ACCEL = 6 * STEPS_PER_REV / MM_PER_REV;       // mm/second^2
 const int HOME_OFFSET = 3 * STEPS_PER_REV / MM_PER_REV; // mm (max 125)
+
 bool run = false;
+bool e_stop = false;
 
 void setup()
 {
