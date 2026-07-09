@@ -27,7 +27,9 @@ const int STEPS_PER_REV = 400; // Change this to what is selected on Stepper Dri
 const int MM_PER_REV = 2;                               // mm
 const int SPEED = 3 * STEPS_PER_REV / MM_PER_REV;       // mm/second
 const int ACCEL = 6 * STEPS_PER_REV / MM_PER_REV;       // mm/second^2
-const int HOME_OFFSET = 3 * STEPS_PER_REV / MM_PER_REV; // mm (max 125)
+const int HOME_OFFSET = 3 * STEPS_PER_REV / MM_PER_REV; // mm
+const int TOP_POS = 125 * STEPS_PER_REV / MM_PER_REV;   // mm
+const int HOME = 0;                                     // mm
 
 bool run = false;
 bool e_stop = false;
@@ -56,6 +58,36 @@ void setup()
 void loop()
 {
   // put your main code here, to run repeatedly:
+  if (!digitalRead(PINS_I[RUN_PIN]))
+  {
+    run = true;
+    e_stop = false;
+  }
+
+  bool pos = true;
+  while (run)
+  {
+    if (pos)
+    {
+      stepper.moveTo(HOME);
+      pos = !pos;
+    }
+    else
+    {
+      stepper.moveTo(TOP_POS);
+      pos = !pos;
+    }
+    while (stepper.isRunning())
+    {
+      if (e_stop)
+      {
+        run = false;
+        Home();
+        break;
+      }
+      stepper.run();
+    }
+  }
 }
 
 void Home()
@@ -84,5 +116,15 @@ void Home()
     }
     stepper.setCurrentPosition(0);
     Serial.println("Homing Complete");
+  }
+  else
+  {
+    stepper.setCurrentPosition(0);
+    stepper.moveTo(HOME_OFFSET);
+    while (stepper.isRunning())
+    {
+      stepper.run();
+    }
+    stepper.setCurrentPosition(0);
   }
 }
