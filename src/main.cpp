@@ -22,17 +22,16 @@ enum PinName_Output
 const int PINS_O[NUM_PINS_O] = {6, 7, 8};
 
 AccelStepper stepper(AccelStepper::DRIVER, PINS_O[STEP], PINS_O[DIR]);
-const int STEPS_PER_REV = 400; // Change this to what is selected on Stepper Driver
+const long int STEPS_PER_REV = 400; // Change this to what is selected on Stepper Driver
 
-const int MM_PER_REV = 2;                               // mm
-const int SPEED = 3 * STEPS_PER_REV / MM_PER_REV;       // mm/second
-const int ACCEL = 6 * STEPS_PER_REV / MM_PER_REV;       // mm/second^2
-const int HOME_OFFSET = 3 * STEPS_PER_REV / MM_PER_REV; // mm
-const int TOP_POS = 125 * STEPS_PER_REV / MM_PER_REV;   // mm
-const int HOME = 0;                                     // mm
+const long int MM_PER_REV = 2;                              // mm
+const int SPEED = 3 * STEPS_PER_REV / MM_PER_REV;           // mm/second
+const int ACCEL = 6 * STEPS_PER_REV / MM_PER_REV;           // mm/second^2
+const int HOME_OFFSET = 3 * STEPS_PER_REV / MM_PER_REV;     // mm
+const long int TOP_POS = 122L * STEPS_PER_REV / MM_PER_REV; // mm
+const int HOME = 0;                                         // mm
 
 bool run = false;
-bool e_stop = false;
 
 void setup()
 {
@@ -60,7 +59,7 @@ void loop()
   if (!digitalRead(PINS_I[RUN_PIN]))
   {
     run = true;
-    e_stop = false;
+    Serial.println("Button triggeer");
   }
 
   bool pos = true;
@@ -69,16 +68,18 @@ void loop()
     if (pos) // logic to bounce between HOME and TOP_POS
     {
       stepper.moveTo(HOME);
+      Serial.println(HOME);
       pos = !pos;
     }
     else
     {
       stepper.moveTo(TOP_POS);
+      Serial.println(TOP_POS);
       pos = !pos;
     }
     while (stepper.isRunning()) // runs till it hits the assigned pos
     {
-      if (e_stop) // break from loop, this is set by the interupt
+      if (!digitalRead(PINS_I[STOP_PIN])) // break from loop, this is set by the interupt
       {
         run = false;
         Home();
